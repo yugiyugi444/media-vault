@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Media Vault">
+<meta name="theme-color" content="#0f1117">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%236c5ce7'/%3E%3Ctext x='50' y='62' font-size='50' text-anchor='middle' fill='white'%3E📚%3C/text%3E%3C/svg%3E">
+<title>Private Media Vault</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card-hover: #222633;
+    --accent: #6c5ce7;
+    --accent-hover: #7d6ef0;
+    --text: #e8eaf0;
+    --text-muted: #9aa0b0;
+    --border: #2a2e3a;
+    --success: #00b894;
+    --danger: #d63031;
+    --warning: #fdcb6e;
+    --radius: 14px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    background: #13151c;
+  }
+  header h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #6c5ce7, #a29bfe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  button, .btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 0.6rem 1.1rem;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    font-size: 0.9rem;
+  }
+  button:hover, .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  button.secondary { background: #2d3142; }
+  button.secondary:hover { background: #3a3f55; }
+  button.danger { background: var(--danger); }
+  button.small { padding: 0.35rem 0.7rem; font-size: 0.8rem; }
+  .container { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
+  .controls {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    align-items: center;
+  }
+  input, select, textarea {
+    background: #1e2230;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  .search { flex: 1; min-width: 220px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.25rem;
+  }
+  .grid.xsmall { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.7rem; }
+  .grid.small { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+  .grid.large { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+  .grid.xlarge { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.75rem; }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: 0.25s;
+    border: 1px solid transparent;
+    position: relative;
+  }
+  .card:hover { transform: translateY(-6px); border-color: var(--accent); background: var(--card-hover); }
+  .card-cover {
+    height: 280px;
+    background: #12141c center/cover no-repeat;
+    position: relative;
+  }
+  .grid.xsmall .card-cover { height: 160px; }
+  .grid.small .card-cover { height: 210px; }
+  .grid.large .card-cover { height: 340px; }
+  .grid.xlarge .card-cover { height: 420px; }
+  .card-cover .placeholder {
+    display: flex; align-items: center; justify-content: center;
+    height: 100%; font-size: 3rem; color: #3a3f55;
+  }
+  .progress-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 6px;
+    background: #2a2e3a;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6c5ce7, #00b894);
+    transition: width 0.3s;
+  }
+  .card-body { padding: 1rem; }
+  .grid.xsmall .card-body { padding: 0.5rem; }
+  .grid.small .card-body { padding: 0.7rem; }
+  .grid.large .card-body { padding: 1.15rem; }
+  .grid.xlarge .card-body { padding: 1.3rem; }
+  .card-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 0.3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grid.xsmall .card-title { font-size: 0.85rem; }
+  .grid.small .card-title { font-size: 0.95rem; }
+  .grid.large .card-title { font-size: 1.2rem; }
+  .grid.xlarge .card-title { font-size: 1.35rem; }
+  .card-meta { color: var(--text-muted); font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; }
+  .rating-badge {
+    color: white;
+    padding: 0.2rem 0.55rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    min-width: 2.2rem;
+    text-align: center;
+  }
+  .progress-text { font-size: 0.75rem; color: #00b894; font-weight: 600; }
+  .tags-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+  .tag-pill {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 12px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: #1a1d27;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 860px;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    border: 1px solid var(--border);
+  }
+  .modal-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-body { padding: 1.5rem; }
+  .modal-cover {
+    width: 140px; height: 200px;
+    background: #12141c center/cover;
+    border-radius: 12px;
+    float: left;
+    margin-right: 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .tab {
+    padding: 0.6rem 1rem;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    font-weight: 600;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .logs { margin-top: 1rem; }
+  .log-item {
+    background: #12141c;
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.75rem;
+    border-left: 4px solid #6c5ce7;
+  }
+  .log-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+  .stars { color: #fdcb6e; letter-spacing: 2px; }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; margin-bottom: 0.4rem; font-weight: 600; font-size: 0.9rem; color: var(--text-muted); }
+  .form-row { display: flex; gap: 1rem; }
+  .form-row > * { flex: 1; }
+  .cover-options { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin-top: 0.5rem; }
+  .cover-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 0.75rem; margin-top: 1rem; max-height: 300px; overflow-y: auto; }
+  .cover-results img { width: 100%; height: 140px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; }
+  .cover-results img:hover, .cover-results img.selected { border-color: var(--accent); }
+  .progress-display {
+    margin: 1rem 0;
+    background: #12141c;
+    border-radius: 10px;
+    padding: 1rem;
+  }
+  .progress-display .bar {
+    height: 10px;
+    background: #2a2e3a;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+  }
+  .inline-progress {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+  }
+  .inline-progress input { width: 90px; padding: 0.4rem 0.6rem; }
+  .season-card {
+    background: #12141c;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+  }
+  .season-header {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+  }
+  .season-cover {
+    width: 80px;
+    height: 120px;
+    background: #0f1117 center/cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .sub-item {
+    background: #0f1117;
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.6rem;
+    margin-left: 0.5rem;
+  }
+  .tag-input-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #fff;
+  }
+  .tag-chip button { background: none; border: none; color: #fff; cursor: pointer; font-size: 0.9rem; padding: 0 0.2rem; }
+  .rating-legend {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    margin: 0.5rem 0 1rem;
+    color: var(--text-muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.3rem; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .sync-status { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem; }
+  .empty-state {
+    text-align: center;
+    padding: 4rem 1rem;
+    color: var(--text-muted);
+  }
+  .empty-state h2 { margin-bottom: 0.5rem; color: var(--text); }
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: #00b894;
+    color: white;
+    padding: 0.8rem 1.2rem;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    display: none;
+    z-index: 2000;
+  }
+  .toast.show { display: block; animation: fade 0.3s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(10px); } }
+  @media (max-width: 600px) {
+    .modal-cover { float: none; margin: 0 auto 1rem; display: block; }
+    .form-row { flex-direction: column; }
+    header { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Private Media Vault</h1>
+  <div class="header-actions">
+    <button onclick="openAddModal()">+ Add Item</button>
+    <button class="secondary" onclick="openSyncModal()">Cloud Sync</button>
+    <button class="secondary" onclick="openTagsManager()">Manage Tags</button>
+    <button class="secondary" onclick="openTypesManager()">Manage Types</button>
+    <button class="secondary" onclick="exportData()">Export Backup</button>
+    <button class="secondary" onclick="document.getElementById('importFile').click()">Import Backup</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+  </div>
+</header>
+
+<div class="container">
+  <div class="controls">
+    <input type="text" class="search" id="searchInput" placeholder="Search titles..." oninput="render()">
+    <select id="typeFilter" onchange="render()">
+      <option value="all">All Types</option>
+      <option value="Book">Books</option>
+      <option value="Movie">Movies</option>
+      <option value="Series">Series</option>
+      <option value="Anime">Anime</option>
+      <option value="Manga">Manga</option>
+      <option value="Game">Games</option>
+      <option value="Other">Other</option>
+    </select>
+    <select id="tagFilter" onchange="render()">
+      <option value="all">All Tags</option>
+    </select>
+    <select id="sortBy" onchange="render()">
+      <option value="newest">Newest Added</option>
+      <option value="oldest">Oldest Added</option>
+      <option value="firstNewest">First Watch Newest</option>
+      <option value="firstOldest">First Watch Oldest</option>
+      <option value="title">Title A-Z</option>
+      <option value="rating">Highest Rating</option>
+      <option value="progress">Progress %</option>
+    </select>
+    <select id="tileSize" onchange="setTileSize(this.value)" style="min-width:130px;">
+      <option value="xsmall">Tile: Extra Small</option>
+      <option value="small">Tile: Small</option>
+      <option value="normal">Tile: Normal</option>
+      <option value="large">Tile: Large</option>
+      <option value="xlarge">Tile: Extra Large</option>
+    </select>
+  </div>
+
+  <div class="rating-legend">
+    <div class="legend-item"><span class="legend-dot" style="background:#00b894"></span> 9–10 Excellent</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#55efc4"></span> 7–8.5 Good</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#fdcb6e"></span> 5–6.5 Average</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#e17055"></span> 3–4.5 Below Avg</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#d63031"></span> 1–2.5 Poor</div>
+  </div>
+
+  <div id="grid" class="grid"></div>
+  <div id="empty" class="empty-state" style="display:none;">
+    <h2>Your vault is empty</h2>
+    <p>Add your first book, movie, series, or anime to get started.</p>
+  </div>
+</div>
+
+<!-- Sync Modal -->
+<div class="modal-overlay" id="syncModal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <h2>Cloud Sync (jsonbin.io)</h2>
+      <button class="secondary small" onclick="closeModal('syncModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-bottom:1rem;color:var(--text-muted);">One-click sync using free jsonbin.io. Your data stays private with your key.</p>
+      <div class="form-group">
+        <label>Master Key (X-Master-Key)</label>
+        <input type="password" id="syncKey" placeholder="Paste your jsonbin.io Master Key" style="width:100%;">
+      </div>
+      <div class="form-group">
+        <label>Bin ID</label>
+        <input type="text" id="syncBinId" placeholder="Your bin ID (created automatically on first save if empty)" style="width:100%;">
+      </div>
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1rem;">
+        <button type="button" onclick="saveToCloud()">Save to Cloud</button>
+        <button type="button" class="secondary" onclick="loadFromCloud()">Load from Cloud</button>
+      </div>
+      <div class="sync-status" id="syncStatus">Not configured</div>
+      <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);font-size:0.85rem;color:var(--text-muted);">
+        <strong>How to set up (free, one time):</strong><br>
+        1. Go to <a href="https://jsonbin.io" target="_blank" rel="noopener" style="color:#a29bfe;">jsonbin.io</a> and create a free account.<br>
+        2. Copy your <strong>Master Key</strong> from the dashboard.<br>
+        3. Paste it above. Leave Bin ID empty the first time — it will create one automatically when you Save.<br>
+        4. After the first save, copy the Bin ID that appears and save it. Use the same Key + Bin ID on every device.<br>
+        <small>Free plan: 100 KB per bin. Cloud sync sends image URLs only; uploaded images stay on this device. Prefer image URLs to keep the bin under the limit.</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit Modal -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add New Item</h2>
+      <button class="secondary small" onclick="closeModal('addModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="itemForm" onsubmit="saveItem(event)">
+        <input type="hidden" id="editId">
+        <div class="form-group">
+          <label>Title *</label>
+          <input type="text" id="title" required placeholder="e.g. The Lord of the Rings" style="width:100%;">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Type</label>
+            <select id="type" onchange="updateProgressLabels()" style="width:100%;"></select>
+            <div style="margin-top:0.4rem;display:flex;gap:0.4rem;">
+              <input type="text" id="newTypeInput" placeholder="Add custom type..." style="flex:1;padding:0.4rem 0.6rem;font-size:0.85rem;">
+              <button type="button" class="secondary small" onclick="addCustomTypeFromInput()">Add</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Author / Creator</label>
+            <input type="text" id="author" placeholder="Optional" style="width:100%;">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>First Watch / Read Date</label>
+          <input type="date" id="firstDate" style="width:100%;">
+        </div>
+        <div class="form-group">
+          <label>Tags</label>
+          <div class="tag-input-row">
+            <input type="text" id="tagInput" placeholder="Type tag (e.g. Action) and press Enter or Add" style="flex:1;">
+            <input type="color" id="tagColor" value="#6c5ce7" title="Tag color">
+            <button type="button" class="secondary" onclick="addTagFromInput()">Add</button>
+          </div>
+          <div id="itemTags" class="tag-list"></div>
+          <small style="color:var(--text-muted);display:block;margin-top:0.3rem;">Tags are global — same name reuses the color you set. Click a tag on a card to filter by it.</small>
+        </div>
+        <div class="form-group">
+          <label>Cover Image</label>
+          <div class="cover-options">
+            <input type="file" id="coverFile" accept="image/*" style="flex:1;">
+            <button type="button" class="secondary" onclick="openCoverSearch()">Search Online</button>
+          </div>
+          <input type="text" id="coverUrl" placeholder="Or paste image URL" style="margin-top:0.5rem;width:100%;">
+          <small style="color:var(--text-muted);display:block;margin-top:0.3rem;">Upload a file, paste a URL, or search online (works best for books)</small>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label id="progressCurrentLabel">Current Progress</label>
+            <input type="number" id="progressCurrent" min="0" placeholder="0" style="width:100%;">
+          </div>
+          <div class="form-group">
+            <label id="progressTotalLabel">Total</label>
+            <input type="number" id="progressTotal" min="0" placeholder="e.g. 500" style="width:100%;">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Notes (optional)</label>
+          <textarea id="notes" rows="2" placeholder="Any extra info..." style="width:100%;"></textarea>
+        </div>
+        <div style="display:flex;gap:0.75rem;margin-top:1rem;">
+          <button type="submit">Save Item</button>
+          <button type="button" class="secondary" onclick="closeModal('addModal')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Types Manager Modal -->
+<div class="modal-overlay" id="typesModal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <h2>Manage Custom Types</h2>
+      <button class="secondary small" onclick="closeModal('typesModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="allTypesList"></div>
+      <p style="margin-top:1rem;color:var(--text-muted);font-size:0.85rem;">Default types (Book, Movie, etc.) cannot be deleted. Deleting a custom type will change affected items to "Other".</p>
+    </div>
+  </div>
+</div>
+
+<!-- Tags Manager Modal -->
+<div class="modal-overlay" id="tagsModal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-header">
+      <h2>Manage Tags</h2>
+      <button class="secondary small" onclick="closeModal('tagsModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="allTagsList"></div>
+      <p style="color:var(--text-muted);font-size:0.85rem;margin-top:1rem;">Delete a tag here to remove it from all items.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Cover Search Modal -->
+<div class="modal-overlay" id="coverSearchModal">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <h2>Search Cover</h2>
+      <button class="secondary small" onclick="closeModal('coverSearchModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <input type="text" id="coverSearchQuery" placeholder="Search title..." style="flex:1;">
+        <button type="button" onclick="searchCovers()">Search</button>
+      </div>
+      <div id="coverResults" class="cover-results"></div>
+      <p style="margin-top:1rem;color:var(--text-muted);font-size:0.85rem;">Uses Open Library (great for books). For movies/series, paste a direct image URL instead.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="detailTitle">Title</h2>
+      <div>
+        <button class="secondary small" onclick="editCurrent()">Edit</button>
+        <button class="danger small" onclick="deleteCurrent()">Delete</button>
+        <button class="secondary small" onclick="closeModal('detailModal')">✕</button>
+      </div>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<!-- Add Log Modal -->
+<div class="modal-overlay" id="logModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h2 id="logModalTitle">Add Rating</h2>
+      <button class="secondary small" onclick="closeModal('logModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="logForm" onsubmit="saveLog(event)">
+        <input type="hidden" id="logTargetType">
+        <input type="hidden" id="logTargetId">
+        <input type="hidden" id="logSeasonId">
+        <div class="form-group">
+          <label>Rating (1–10) *</label>
+          <input type="number" id="logRating" min="1" max="10" step="0.5" required placeholder="8.5" style="width:100%;">
+        </div>
+        <div class="form-group">
+          <label>Date</label>
+          <input type="date" id="logDate" style="width:100%;">
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea id="logNotes" rows="3" placeholder="Thoughts on this watch/read?" style="width:100%;"></textarea>
+        </div>
+        <button type="submit">Add Rating</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Season Modal -->
+<div class="modal-overlay" id="seasonModal">
+  <div class="modal" style="max-width:500px;">
+    <div class="modal-header">
+      <h2>Add Season</h2>
+      <button class="secondary small" onclick="closeModal('seasonModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="seasonForm" onsubmit="saveSeason(event)">
+        <div class="form-group">
+          <label>Season Name *</label>
+          <input type="text" id="seasonName" required placeholder="Season 1" style="width:100%;">
+        </div>
+        <div class="form-group">
+          <label>Number</label>
+          <input type="number" id="seasonNumber" min="1" placeholder="1" style="width:100%;">
+        </div>
+        <div class="form-group">
+          <label>Season Cover</label>
+          <input type="file" id="seasonCoverFile" accept="image/*">
+          <input type="text" id="seasonCoverUrl" placeholder="Or paste image URL" style="margin-top:0.5rem;width:100%;">
+        </div>
+        <button type="submit">Add Season</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Episode Modal -->
+<div class="modal-overlay" id="episodeModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h2>Add Episode</h2>
+      <button class="secondary small" onclick="closeModal('episodeModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="episodeForm" onsubmit="saveEpisode(event)">
+        <input type="hidden" id="episodeSeasonId">
+        <div class="form-group">
+          <label>Episode Name *</label>
+          <input type="text" id="episodeName" required placeholder="Episode 1 or Title" style="width:100%;">
+        </div>
+        <div class="form-group">
+          <label>Number</label>
+          <input type="number" id="episodeNumber" min="1" placeholder="1" style="width:100%;">
+        </div>
+        <button type="submit">Add Episode</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Chapter Modal -->
+<div class="modal-overlay" id="chapterModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h2>Add Chapter</h2>
+      <button class="secondary small" onclick="closeModal('chapterModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="chapterForm" onsubmit="saveChapter(event)">
+        <div class="form-group">
+          <label>Chapter Name *</label>
+          <input type="text" id="chapterName" required placeholder="Chapter 5: Title" style="width:100%;">
+        </div>
+        <div class="form-group">
+          <label>Number</label>
+          <input type="number" id="chapterNumber" min="1" placeholder="5" style="width:100%;">
+        </div>
+        <button type="submit">Add Chapter</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  Private Media Vault — All data stays in your browser (or your private cloud bin). Export regularly for backup.
+</footer>
+
+<script>
+let items = [];
+let tags = [];
+let customTypes = [];
+try {
+  items = JSON.parse(localStorage.getItem('mediaVault') || '[]');
+  tags = JSON.parse(localStorage.getItem('mediaVaultTags') || '[]');
+  customTypes = JSON.parse(localStorage.getItem('mediaVaultCustomTypes') || '[]');
+} catch (err) {
+  console.error('Could not read saved data; starting empty.', err);
+}
+let currentItemId = null;
+let currentTab = 'overview';
+let editingTags = [];
+
+const defaultTypes = ['Book', 'Movie', 'Series', 'Anime', 'Manga', 'Game', 'Other'];
+
+// ===== Core helpers =====
+
+function save() {
+  try {
+    localStorage.setItem('mediaVault', JSON.stringify(items));
+    localStorage.setItem('mediaVaultTags', JSON.stringify(tags));
+    localStorage.setItem('mediaVaultCustomTypes', JSON.stringify(customTypes));
+  } catch (err) {
+    console.error(err);
+    alert('Local storage is full. Export a backup and remove some large uploaded images.');
+  }
+}
+
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('active');
+}
+
+const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/[&<>"']/g, m => ESC[m]);
+}
+
+// Builds a CSS background-image value. Escape the result with escapeHtml when placing it in a style="" attribute.
+function coverStyle(url) {
+  if (!url) return '';
+  const safe = String(url).replace(/\\/g, '%5C').replace(/"/g, '%22').replace(/\n|\r/g, '');
+  return `background-image:url("${safe}")`;
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function isSeriesType(type) { return type === 'Series' || type === 'Anime'; }
+
+function getAllTypes() {
+  return [...defaultTypes, ...customTypes];
+}
+
+function getTagColor(name) {
+  const t = tags.find(tag => tag.name.toLowerCase() === String(name).toLowerCase());
+  return t ? t.color : '#6c5ce7';
+}
+
+function getRatingColor(rating) {
+  const r = Number(rating);
+  if (r >= 9) return '#00b894';
+  if (r >= 7) return '#55efc4';
+  if (r >= 5) return '#fdcb6e';
+  if (r >= 3) return '#e17055';
+  return '#d63031';
+}
+
+function getAvgRating(logs) {
+  if (!logs || logs.length === 0) return null;
+  const sum = logs.reduce((a, b) => a + Number(b.rating), 0);
+  return (sum / logs.length).toFixed(1);
+}
+
+function getProgressPercent(item) {
+  if (!item.progress || !item.progress.total) return null;
+  return Math.min(100, Math.round((item.progress.current / item.progress.total) * 100));
+}
+
+function stars(rating) {
+  return '★'.repeat(Math.round(rating / 2)) + '☆'.repeat(5 - Math.round(rating / 2));
+}
+
+// ===== Types =====
+
+function refreshTypeDropdowns() {
+  const all = getAllTypes();
+  const typeSelect = document.getElementById('type');
+  const filterSelect = document.getElementById('typeFilter');
+  const currentType = typeSelect.value;
+  const currentFilter = filterSelect.value;
+
+  typeSelect.innerHTML = all.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+  filterSelect.innerHTML = '<option value="all">All Types</option>' +
+    all.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+  if (all.includes(currentType)) typeSelect.value = currentType;
+  if (currentFilter === 'all' || all.includes(currentFilter)) filterSelect.value = currentFilter;
+}
+
+function addCustomType(name) {
+  name = name.trim();
+  if (!name || getAllTypes().some(t => t.toLowerCase() === name.toLowerCase())) return false;
+  customTypes.push(name);
+  save();
+  refreshTypeDropdowns();
+  return true;
+}
+
+function addCustomTypeFromInput() {
+  const input = document.getElementById('newTypeInput');
+  const added = addCustomType(input.value);
+  input.value = '';
+  showToast(added ? 'Custom type added' : 'Type already exists or is empty');
+}
+
+function openTypesManager() {
+  const list = document.getElementById('allTypesList');
+  if (customTypes.length === 0) {
+    list.innerHTML = '<p style="color:var(--text-muted)">No custom types yet. Add them when creating/editing an item.</p>';
+  } else {
+    list.innerHTML = customTypes.map(name => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:1px solid var(--border);">
+        <span>${escapeHtml(name)}</span>
+        <button class="danger small" data-name="${escapeHtml(name)}" onclick="deleteCustomType(this.dataset.name)">Delete</button>
+      </div>
+    `).join('');
+  }
+  document.getElementById('typesModal').classList.add('active');
+}
+
+function deleteCustomType(name) {
+  if (!confirm(`Delete type "${name}"? Items using it will be changed to "Other".`)) return;
+  customTypes = customTypes.filter(t => t !== name);
+  items.forEach(item => {
+    if (item.type === name) item.type = 'Other';
+  });
+  save();
+  refreshTypeDropdowns();
+  openTypesManager();
+  render();
+  showToast('Type deleted');
+}
+
+// ===== Tags =====
+
+function ensureTag(name, color) {
+  name = name.trim();
+  if (!name) return;
+  const existing = tags.find(t => t.name.toLowerCase() === name.toLowerCase());
+  if (existing) {
+    if (color) existing.color = color;
+  } else {
+    tags.push({ name, color: color || '#6c5ce7' });
+  }
+  save();
+  updateTagFilter();
+}
+
+function updateTagFilter() {
+  const sel = document.getElementById('tagFilter');
+  const current = sel.value;
+  sel.innerHTML = '<option value="all">All Tags</option>';
+  [...tags].sort((a, b) => a.name.localeCompare(b.name)).forEach(t => {
+    const opt = document.createElement('option');
+    opt.value = t.name;
+    opt.textContent = t.name;
+    sel.appendChild(opt);
+  });
+  if ([...sel.options].some(o => o.value === current)) sel.value = current;
+}
+
+function updateProgressLabels() {
+  const type = document.getElementById('type').value;
+  const currentLabel = document.getElementById('progressCurrentLabel');
+  const totalLabel = document.getElementById('progressTotalLabel');
+  if (type === 'Book') {
+    currentLabel.textContent = 'Current Page';
+    totalLabel.textContent = 'Total Pages';
+  } else if (type === 'Manga') {
+    currentLabel.textContent = 'Current Chapter';
+    totalLabel.textContent = 'Total Chapters';
+  } else if (isSeriesType(type)) {
+    currentLabel.textContent = 'Current Episode';
+    totalLabel.textContent = 'Total Episodes';
+  } else {
+    currentLabel.textContent = 'Current Progress';
+    totalLabel.textContent = 'Total';
+  }
+}
+
+function renderItemTags() {
+  const container = document.getElementById('itemTags');
+  container.innerHTML = editingTags.map(name => {
+    const color = getTagColor(name);
+    return `<span class="tag-chip" style="background:${escapeHtml(color)}">${escapeHtml(name)}
+      <button type="button" data-name="${escapeHtml(name)}" onclick="removeEditingTag(this.dataset.name)">✕</button></span>`;
+  }).join('');
+}
+
+function addTagFromInput() {
+  const input = document.getElementById('tagInput');
+  const color = document.getElementById('tagColor').value;
+  const name = input.value.trim();
+  if (!name) return;
+  ensureTag(name, color);
+  if (!editingTags.some(t => t.toLowerCase() === name.toLowerCase())) {
+    editingTags.push(name);
+  }
+  input.value = '';
+  renderItemTags();
+}
+
+document.getElementById('tagInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    addTagFromInput();
+  }
+});
+
+function removeEditingTag(name) {
+  editingTags = editingTags.filter(t => t !== name);
+  renderItemTags();
+}
+
+function openTagsManager() {
+  const list = document.getElementById('allTagsList');
+  if (tags.length === 0) {
+    list.innerHTML = '<p style="color:var(--text-muted)">No tags yet. Create them when adding/editing items.</p>';
+  } else {
+    list.innerHTML = tags.map(t => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:1px solid var(--border);">
+        <span class="tag-pill" style="background:${escapeHtml(t.color)}">${escapeHtml(t.name)}</span>
+        <button class="danger small" data-name="${escapeHtml(t.name)}" onclick="deleteTag(this.dataset.name)">Delete</button>
+      </div>
+    `).join('');
+  }
+  document.getElementById('tagsModal').classList.add('active');
+}
+
+function deleteTag(name) {
+  if (!confirm(`Delete tag "${name}"? It will be removed from all items.`)) return;
+  tags = tags.filter(t => t.name !== name);
+  items.forEach(item => {
+    if (item.tags) item.tags = item.tags.filter(t => t !== name);
+  });
+  save();
+  updateTagFilter();
+  openTagsManager();
+  render();
+  showToast('Tag deleted');
+}
+
+function filterByTag(name) {
+  document.getElementById('tagFilter').value = name;
+  render();
+  showToast(`Filtered by ${name}`);
+}
+
+// ===== Add / edit item =====
+
+function openAddModal(item = null) {
+  document.getElementById('modalTitle').textContent = item ? 'Edit Item' : 'Add New Item';
+  document.getElementById('editId').value = item ? item.id : '';
+  document.getElementById('title').value = item ? item.title : '';
+  refreshTypeDropdowns();
+  document.getElementById('type').value = item ? item.type : 'Book';
+  document.getElementById('author').value = item ? (item.author || '') : '';
+  document.getElementById('notes').value = item ? (item.notes || '') : '';
+  document.getElementById('coverFile').value = '';
+  document.getElementById('coverUrl').value = (item && item.cover && !item.cover.startsWith('data:')) ? item.cover : '';
+  document.getElementById('progressCurrent').value = item?.progress?.current ?? '';
+  document.getElementById('progressTotal').value = item?.progress?.total ?? '';
+  document.getElementById('firstDate').value = item?.firstDate || '';
+  editingTags = item?.tags ? [...item.tags] : [];
+  renderItemTags();
+  updateProgressLabels();
+  document.getElementById('addModal').classList.add('active');
+}
+
+function openCoverSearch() {
+  const title = document.getElementById('title').value;
+  document.getElementById('coverSearchQuery').value = title;
+  document.getElementById('coverResults').innerHTML = '';
+  document.getElementById('coverSearchModal').classList.add('active');
+  if (title) searchCovers();
+}
+
+async function searchCovers() {
+  const q = document.getElementById('coverSearchQuery').value.trim();
+  if (!q) return;
+  const resultsEl = document.getElementById('coverResults');
+  resultsEl.innerHTML = '<p style="color:var(--text-muted)">Searching...</p>';
+  try {
+    const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=12`);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    resultsEl.innerHTML = '';
+    const docs = data.docs || [];
+    docs.forEach(doc => {
+      if (doc.cover_i) {
+        const img = document.createElement('img');
+        img.src = `https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`;
+        img.alt = doc.title || '';
+        img.title = (doc.title || '') + (doc.author_name ? ' by ' + doc.author_name[0] : '');
+        img.onclick = () => selectCover(img.src);
+        resultsEl.appendChild(img);
+      }
+    });
+    if (resultsEl.children.length === 0) {
+      resultsEl.innerHTML = '<p>No covers found. Try a different search or paste a URL.</p>';
+    }
+  } catch (err) {
+    console.error(err);
+    resultsEl.innerHTML = '<p style="color:var(--danger)">Search failed. Check your connection or paste a URL instead.</p>';
+  }
+}
+
+function selectCover(url) {
+  document.getElementById('coverUrl').value = url;
+  closeModal('coverSearchModal');
+  showToast('Cover selected');
+}
+
+function saveItem(e) {
+  e.preventDefault();
+  const id = document.getElementById('editId').value;
+  const file = document.getElementById('coverFile').files[0] || null;
+
+  const process = (coverData) => {
+    try {
+      const coverUrl = document.getElementById('coverUrl').value.trim();
+      const existingCover = id ? (items.find(i => i.id === id)?.cover || '') : '';
+      const cover = coverData || coverUrl || existingCover || '';
+      const current = parseInt(document.getElementById('progressCurrent').value) || 0;
+      const total = parseInt(document.getElementById('progressTotal').value) || 0;
+      const progress = total > 0 ? { current, total } : null;
+      const firstDate = document.getElementById('firstDate').value || null;
+      const title = document.getElementById('title').value.trim();
+      const type = document.getElementById('type').value;
+      const author = document.getElementById('author').value;
+      const notes = document.getElementById('notes').value;
+
+      if (!title) {
+        alert('Title is required');
+        return;
+      }
+
+      if (id) {
+        const idx = items.findIndex(i => i.id === id);
+        if (idx > -1) {
+          Object.assign(items[idx], {
+            title, type, author, notes, cover, progress, firstDate,
+            tags: [...editingTags]
+          });
+          items[idx].logs = items[idx].logs || [];
+          items[idx].seasons = items[idx].seasons || [];
+          items[idx].chapters = items[idx].chapters || [];
+        }
+      } else {
+        items.unshift({
+          id: uid(),
+          title, type, author, notes, cover, progress, firstDate,
+          tags: [...editingTags],
+          logs: [],
+          seasons: [],
+          chapters: [],
+          created: new Date().toISOString()
+        });
+      }
+      save();
+      closeModal('addModal');
+      render();
+      showToast(id ? 'Item updated' : 'Item added');
+    } catch (err) {
+      console.error(err);
+      alert('Error saving item: ' + err.message);
+    }
+  };
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => process(reader.result);
+    reader.onerror = () => {
+      alert('Could not read the image file; saving without it.');
+      process(null);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    process(null);
+  }
+}
+
+// ===== Grid =====
+
+function setTileSize(size) {
+  localStorage.setItem('mediaVaultTileSize', size);
+  render();
+}
+
+function getTileSizeClass() {
+  return localStorage.getItem('mediaVaultTileSize') || 'normal';
+}
+
+function render() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const type = document.getElementById('typeFilter').value;
+  const tagFilter = document.getElementById('tagFilter').value;
+  const sort = document.getElementById('sortBy').value;
+
+  let filtered = items.filter(i => {
+    const matchSearch = i.title.toLowerCase().includes(search) || (i.author || '').toLowerCase().includes(search);
+    const matchType = type === 'all' || i.type === type;
+    const matchTag = tagFilter === 'all' || (i.tags && i.tags.some(t => t.toLowerCase() === tagFilter.toLowerCase()));
+    return matchSearch && matchType && matchTag;
+  });
+
+  if (sort === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title));
+  else if (sort === 'rating') filtered.sort((a, b) => (getAvgRating(b.logs) || 0) - (getAvgRating(a.logs) || 0));
+  else if (sort === 'progress') filtered.sort((a, b) => (getProgressPercent(b) ?? -1) - (getProgressPercent(a) ?? -1));
+  else if (sort === 'oldest') filtered.sort((a, b) => new Date(a.created) - new Date(b.created));
+  else if (sort === 'firstNewest') filtered.sort((a, b) => (b.firstDate || '0000').localeCompare(a.firstDate || '0000'));
+  else if (sort === 'firstOldest') filtered.sort((a, b) => (a.firstDate || '9999').localeCompare(b.firstDate || '9999'));
+  else filtered.sort((a, b) => new Date(b.created) - new Date(a.created));
+
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+
+  const sizeClass = getTileSizeClass();
+  grid.className = 'grid' + (sizeClass && sizeClass !== 'normal' ? ' ' + sizeClass : '');
+  grid.innerHTML = '';
+
+  if (filtered.length === 0) {
+    empty.style.display = items.length === 0 ? 'block' : 'none';
+    if (items.length > 0) {
+      grid.innerHTML = '<p style="color:var(--text-muted)">No items match your filters.</p>';
+    }
+    return;
+  }
+  empty.style.display = 'none';
+
+  filtered.forEach(item => {
+    const avg = getAvgRating(item.logs);
+    const pct = getProgressPercent(item);
+    const avgColor = avg ? getRatingColor(avg) : '#6c5ce7';
+    const tagsHtml = (item.tags || []).map(name => {
+      const color = getTagColor(name);
+      return `<span class="tag-pill" style="background:${escapeHtml(color)}" data-name="${escapeHtml(name)}"
+        onclick="event.stopPropagation(); filterByTag(this.dataset.name)">${escapeHtml(name)}</span>`;
+    }).join('');
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.onclick = () => openDetail(item.id);
+    card.innerHTML = `
+      <div class="card-cover" style="${escapeHtml(coverStyle(item.cover))}">
+        ${!item.cover ? '<div class="placeholder">📖</div>' : ''}
+        ${pct !== null ? `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>` : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${escapeHtml(item.title)}</div>
+        <div class="card-meta">
+          <span>${escapeHtml(item.type)}${item.author ? ' • ' + escapeHtml(item.author) : ''}</span>
+          ${avg ? `<span class="rating-badge" style="background:${avgColor}">${avg}</span>` : ''}
+        </div>
+        ${pct !== null ? `<div class="progress-text">${item.progress.current}/${item.progress.total} (${pct}%)</div>` : ''}
+        ${tagsHtml ? `<div class="tags-row">${tagsHtml}</div>` : ''}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ===== Detail view =====
+
+function openDetail(id) {
+  currentItemId = id;
+  currentTab = 'overview';
+  renderDetail();
+  document.getElementById('detailModal').classList.add('active');
+}
+
+function renderDetail() {
+  const item = items.find(i => i.id === currentItemId);
+  if (!item) return;
+  document.getElementById('detailTitle').textContent = item.title;
+  const avg = getAvgRating(item.logs);
+  const avgColor = avg ? getRatingColor(avg) : '#6c5ce7';
+  const pct = getProgressPercent(item);
+  const unit = item.type === 'Book' ? 'pages' : (item.type === 'Manga' ? 'chapters' : (isSeriesType(item.type) ? 'episodes' : 'progress'));
+  const tagsHtml = (item.tags || []).map(name => {
+    const color = getTagColor(name);
+    return `<span class="tag-pill" style="background:${escapeHtml(color)}">${escapeHtml(name)}</span>`;
+  }).join('');
+
+  let content = '';
+  if (currentTab === 'overview') {
+    const logsHtml = (item.logs || []).slice().reverse().map(log => {
+      const color = getRatingColor(log.rating);
+      return `
+        <div class="log-item" style="border-left-color:${color}">
+          <div class="log-header">
+            <div>
+              <strong style="color:${color}">${log.rating}/10</strong>
+              <span class="stars">${stars(log.rating)}</span>
+            </div>
+            <div>
+              <small style="color:var(--text-muted)">${new Date(log.date).toLocaleDateString()}</small>
+              <button class="danger small" style="margin-left:0.5rem" onclick="deleteLog('overall', '${log.id}')">✕</button>
+            </div>
+          </div>
+          ${log.notes ? `<p style="margin-top:0.4rem;color:var(--text-muted)">${escapeHtml(log.notes)}</p>` : ''}
+        </div>
+      `;
+    }).join('') || '<p style="color:var(--text-muted)">No overall ratings yet.</p>';
+
+    content = `
+      <div class="modal-cover" style="${escapeHtml(coverStyle(item.cover))}"></div>
+      <div>
+        <p><strong>Type:</strong> ${escapeHtml(item.type)}</p>
+        ${item.author ? `<p><strong>Author/Creator:</strong> ${escapeHtml(item.author)}</p>` : ''}
+        ${item.firstDate ? `<p><strong>First Watch/Read:</strong> ${new Date(item.firstDate).toLocaleDateString()}</p>` : ''}
+        ${tagsHtml ? `<div class="tags-row" style="margin:0.5rem 0;">${tagsHtml}</div>` : ''}
+        ${item.notes ? `<p style="margin-top:0.5rem">${escapeHtml(item.notes)}</p>` : ''}
+        <p style="margin-top:0.75rem"><strong>Overall Average:</strong> ${avg ? `<span class="rating-badge" style="background:${avgColor}">${avg}</span>` : '—'}</p>
+        <p><strong>Total Overall Logs:</strong> ${item.logs?.length || 0}</p>
+      </div>
+      <div class="progress-display" style="clear:both;">
+        <strong>Progress</strong>
+        <div class="inline-progress">
+          <input type="number" id="inlineCurrent" value="${item.progress?.current || 0}" min="0">
+          <span>/</span>
+          <input type="number" id="inlineTotal" value="${item.progress?.total || 0}" min="0">
+          <span>${unit}</span>
+          <button class="small" onclick="saveInlineProgress()">Update</button>
+        </div>
+        ${pct !== null ? `<div class="bar" style="margin-top:0.75rem;"><div class="progress-fill" style="width:${pct}%;height:100%;"></div></div><div style="margin-top:0.3rem;color:#00b894;font-weight:600;">${pct}%</div>` : ''}
+      </div>
+      <div class="logs">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+          <h3>Overall Ratings</h3>
+          <button onclick="openLogModal('overall')">+ Add Rating</button>
+        </div>
+        ${logsHtml}
+      </div>
+    `;
+  } else if (currentTab === 'seasons') {
+    const seasons = (item.seasons || []).slice().sort((a, b) => (a.number || 0) - (b.number || 0));
+    const seasonsHtml = seasons.map(season => {
+      const eps = (season.episodes || []).slice().sort((a, b) => (a.number || 0) - (b.number || 0));
+      const epsHtml = eps.map(ep => {
+        const epAvg = getAvgRating(ep.logs);
+        const epColor = epAvg ? getRatingColor(epAvg) : '#6c5ce7';
+        const epLogs = (ep.logs || []).slice().reverse().map(log => {
+          const color = getRatingColor(log.rating);
+          return `
+            <div class="log-item" style="margin-top:0.4rem;border-left-color:${color};font-size:0.9rem;">
+              <div class="log-header">
+                <div><strong style="color:${color}">${log.rating}/10</strong> <span class="stars">${stars(log.rating)}</span></div>
+                <div>
+                  <small>${new Date(log.date).toLocaleDateString()}</small>
+                  <button class="danger small" style="margin-left:0.4rem" onclick="deleteLog('episode', '${log.id}', '${ep.id}', '${season.id}')">✕</button>
+                </div>
+              </div>
+              ${log.notes ? `<p style="margin-top:0.2rem;color:var(--text-muted)">${escapeHtml(log.notes)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+        return `
+          <div class="sub-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <strong>${escapeHtml(ep.name)}</strong>
+                ${ep.number ? `<small style="color:var(--text-muted);margin-left:0.4rem">#${ep.number}</small>` : ''}
+                ${epAvg ? `<span class="rating-badge" style="background:${epColor};margin-left:0.4rem">${epAvg}</span>` : ''}
+              </div>
+              <div>
+                <button class="small" onclick="openLogModal('episode', '${ep.id}', '${season.id}')">+ Rate</button>
+                <button class="danger small" onclick="deleteEpisode('${season.id}', '${ep.id}')">✕</button>
+              </div>
+            </div>
+            ${epLogs || '<p style="color:var(--text-muted);margin-top:0.4rem;font-size:0.8rem;">No ratings yet</p>'}
+          </div>
+        `;
+      }).join('') || '<p style="color:var(--text-muted);font-size:0.85rem;">No episodes yet.</p>';
+
+      return `
+        <div class="season-card">
+          <div class="season-header">
+            <div class="season-cover" style="${escapeHtml(coverStyle(season.cover))}"></div>
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:1.1rem;">${escapeHtml(season.name)}</strong>
+                <button class="danger small" onclick="deleteSeason('${season.id}')">Delete Season</button>
+              </div>
+              ${season.number ? `<div style="color:var(--text-muted);font-size:0.85rem;">Season ${season.number}</div>` : ''}
+              <button class="small" style="margin-top:0.5rem;" onclick="openEpisodeModal('${season.id}')">+ Add Episode</button>
+            </div>
+          </div>
+          ${epsHtml}
+        </div>
+      `;
+    }).join('') || '<p style="color:var(--text-muted)">No seasons added yet.</p>';
+
+    content = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3>Seasons</h3>
+        <button onclick="openSeasonModal()">+ Add Season</button>
+      </div>
+      ${seasonsHtml}
+    `;
+  } else {
+    const chapters = (item.chapters || []).slice().sort((a, b) => (a.number || 0) - (b.number || 0));
+    const chaptersHtml = chapters.map(ch => {
+      const chAvg = getAvgRating(ch.logs);
+      const chColor = chAvg ? getRatingColor(chAvg) : '#6c5ce7';
+      const chLogs = (ch.logs || []).slice().reverse().map(log => {
+        const color = getRatingColor(log.rating);
+        return `
+          <div class="log-item" style="margin-top:0.5rem;border-left-color:${color};">
+            <div class="log-header">
+              <div><strong style="color:${color}">${log.rating}/10</strong> <span class="stars">${stars(log.rating)}</span></div>
+              <div>
+                <small>${new Date(log.date).toLocaleDateString()}</small>
+                <button class="danger small" style="margin-left:0.5rem" onclick="deleteLog('chapter', '${log.id}', '${ch.id}')">✕</button>
+              </div>
+            </div>
+            ${log.notes ? `<p style="margin-top:0.3rem;color:var(--text-muted)">${escapeHtml(log.notes)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+      return `
+        <div class="sub-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong>${escapeHtml(ch.name)}</strong>
+              ${ch.number ? `<small style="color:var(--text-muted);margin-left:0.5rem">#${ch.number}</small>` : ''}
+              ${chAvg ? `<span class="rating-badge" style="background:${chColor};margin-left:0.5rem">${chAvg}</span>` : ''}
+            </div>
+            <div>
+              <button class="small" onclick="openLogModal('chapter', '${ch.id}')">+ Rate</button>
+              <button class="danger small" onclick="deleteChapter('${ch.id}')">✕</button>
+            </div>
+          </div>
+          ${chLogs || '<p style="color:var(--text-muted);margin-top:0.5rem;font-size:0.85rem;">No ratings yet</p>'}
+        </div>
+      `;
+    }).join('') || '<p style="color:var(--text-muted)">No chapters added yet.</p>';
+
+    content = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h3>Chapters</h3>
+        <button onclick="openChapterModal()">+ Add Chapter</button>
+      </div>
+      ${chaptersHtml}
+    `;
+  }
+
+  const tabs = `
+    <div class="tabs">
+      <button class="tab ${currentTab === 'overview' ? 'active' : ''}" onclick="switchTab('overview')">Overview</button>
+      <button class="tab ${currentTab === 'seasons' ? 'active' : ''}" onclick="switchTab('seasons')">Seasons / Parts</button>
+      <button class="tab ${currentTab === 'chapters' ? 'active' : ''}" onclick="switchTab('chapters')">Chapters / Episodes</button>
+    </div>
+  `;
+
+  document.getElementById('detailBody').innerHTML = tabs + content;
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  renderDetail();
+}
+
+function refreshAfterChange(closeId = null) {
+  if (closeId) closeModal(closeId);
+  render();
+  if (currentItemId && document.getElementById('detailModal').classList.contains('active')) {
+    renderDetail();
+  }
+}
+
+function saveInlineProgress() {
+  const item = items.find(i => i.id === currentItemId);
+  if (!item) return;
+  const current = parseInt(document.getElementById('inlineCurrent').value) || 0;
+  const total = parseInt(document.getElementById('inlineTotal').value) || 0;
+  item.progress = total > 0 ? { current, total } : null;
+  save();
+  refreshAfterChange();
+  showToast('Progress updated');
+}
+
+function editCurrent() {
+  const item = items.find(i => i.id === currentItemId);
+  if (!item) return;
+  closeModal('detailModal');
+  openAddModal(item);
+}
+
+function deleteCurrent() {
+  if (!confirm('Delete this item and everything in it permanently?')) return;
+  items = items.filter(i => i.id !== currentItemId);
+  currentItemId = null;
+  save();
+  refreshAfterChange('detailModal');
+  showToast('Item deleted');
+}
+
+// ===== Ratings =====
+
+function openLogModal(type, targetId = null, seasonId = null) {
+  document.getElementById('logModalTitle').textContent = type === 'overall' ? 'Add Overall Rating' : 'Add Rating';
+  document.getElementById('logTargetType').value = type;
+  document.getElementById('logTargetId').value = targetId || '';
+  document.getElementById('logSeasonId').value = seasonId || '';
+  document.getElementById('logRating').value = '';
+  document.getElementById('logNotes').value = '';
+  document.getElementById('logDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('logModal').classList.add('active');
+}
+
+function saveLog(e) {
+  e.preventDefault();
+  const item = items.find(i => i.id === currentItemId);
+  if (!item) return;
+  const type = document.getElementById('logTargetType').value;
+  const targetId = document.getElementById('logTargetId').value;
+  const seasonId = document.getElementById('logSeasonId').value;
+  const log = {
+    id: uid(),
+    rating: parseFloat(document.getElementById('logRating').value),
+    date: document.getElementById('logDate').value || new Date().toISOString().split('T')[0],
+    notes: document.getElementById('logNotes').value
+  };
+
+  if (type === 'overall') {
+    item.logs = item.logs || [];
+    item.logs.push(log);
+  } else if (type === 'chapter') {
+    const ch = (item.chapters || []).find(c => c.id === targetId);
+    if (ch) {
+      ch.logs = ch.logs || [];
+      ch.logs.push(log);
+    }
+  } else if (type === 'episode') {
+    const season = (item.seasons || []).find(s => s.id === seasonId);
+    const ep = season && (season.episodes || []).find(x => x.id === targetId);
+    if (ep) {
+      ep.logs = ep.logs || [];
+      ep.logs.push(log);
+    }
+  }
+  save();
+  refreshAfterChange('logModal');
+  showToast('Rating added');
+}
+
+function deleteLog(type, logId, targetId = null, seasonId = null) {
+  if (!confirm('Delete this rating?')) return;
+  const item = items.find(i => i.id === currentItemId);
+  if (!item) return;
+  if (type === 'overall') {
+    item.logs = (item.logs || []).filter(l => l.id !== logId);
+  } else if (type === 'chapter') {
+    const ch = (item.chapters || []).find(c => c.id === targetId);
+    if (ch) ch.logs = (ch.logs || []).filter(l => l.id !== logId);
+  } else if (type === 'episode') {
+    const season = (item.seasons || []).find(s => s.id === seasonId);
+    const ep = season && (season.episodes || []).find(x => x.id === targetId);
+    if (ep) ep.logs = (ep.logs || []).filter(l => l.id !== logId);
+  }
+  save();
+  refreshAfterChange();
+}
+
+// ===== Seasons / episodes / chapters =====
+
+function openSeasonModal() {
+  document.getElementById('seasonName').value = '';
+  document.getElementById('seasonNumber').value = '';
+  document.getElementById('seasonCoverFile').value = '';
+  document.getElementById('seasonCoverUrl').value = '';
+  document.getElementById('seasonModal').classList.add('active');
+}
+
+function saveSeason(e) {
+  e.preventDefault();
+  const item = items.find(i => i.id === currentItemId);
+  if (!item) return;
+  const file = document.getElementById('seasonCoverFile').files[0];
+  const url = document.getElementById('seasonCoverUrl').value.trim();
+
+  const process = (cover) => {
+    item.seasons = item.seasons || [];
+    item.seasons.push({
+      id: uid(),
+      name: document.getElementById('seasonName').value,
+      number: parseInt(document.getElementById('seasonNumber').value) || null,
+      cover: cover || url || '',
+      episodes: []
+    });
+    save();
+    refreshAfterChange('seasonModal');
+    showToast('Season added');
+  };
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => process(reader.result);
+    reader.onerror = () => process(null);
+    reader.readAsDataURL(file);
+  } else {
+    process(null);
+  }
+}
+
+function deleteSeason(seasonId) {
+  if (!confirm('Delete this season and all its episodes?')) return;
+  const item = items.find(i => i.id === currentItemId);
+  if (!item) return;
+  item.seasons = (item.seasons || []).filter(s => s.id !== seasonId);
+  save();
+  refreshAfterChange();
+}
+
+function openEpisodeModal(seasonId) {
+  document.getElementById('episodeSeasonId').value = seasonId;
+  document.getElementById('episodeName').value = '';
+  document.getElementById('episodeNumber').value = '';
+  document.getElementById('episodeModal').classList.add('active');
+}
+
+function saveEpisode(e) {
+  e.preventDefault();
+  const item = items.find(i => i.id === currentItemId);
+  if (!item) return;
+  const seasonId = document.getElementById('episodeSeasonId').value;
+  const season = (item.seasons || []).find(s => s.id === seasonId);
+  if (!season) return;
+  season.episodes = season.episodes || [];
+  season.episodes.push({
+    id: uid(),
+    name: document.getElementById('episodeName').value,
+    number: parseInt(document.getElementById('episodeNumber').value) || null,
+    logs: []
+  });
+  save();
+  refreshAfterChange('episodeModal');
+  showToast('Episode added');
+}
+
+function deleteEpisode(seasonId, epId) {
+  if (!confirm('Delete this episode and its ratings?')) return;
+  const item = items.find(i => i.id === currentItemId);
+  if (!item) return;
+  const season = (item.seasons || []).find(s => s.id === seasonId);
+  if (season) season.episodes = (season.episodes || []).filter(e => e.id !== epId);
+  save();
+  refreshAfterChange();
+}
+
+function openChapterModal() {
+  document.getElementById('chapterName').value = '';
+  document.getElementById('chapterNumber').value = '';
+  document.getElementById('chapterModal').classList.add('active');
+}
+
+function saveChapter(e) {
+  e.preventDefault();
+  const item = items.find(i => i.id === currentItemId);
+  if (!item) return;
+  item.chapters = item.chapters || [];
+  item.chapters.push({
+    id: uid(),
+    name: document.getElementById('chapterName').value,
+    number: parseInt(document.getElementById('chapterNumber').value) || null,
+    logs: []
+  });
+  save();
+  refreshAfterChange('chapterModal');
+  showToast('Chapter added');
+}
+
+function deleteChapter(chId) {
+  if (!confirm('Delete this chapter and its ratings?')) return;
+  const item = items.find(i => i.id === currentItemId);
+  if (!item) return;
+  item.chapters = (item.chapters || []).filter(c => c.id !== chId);
+  save();
+  refreshAfterChange();
+}
+
+// ===== Backup / import / export =====
+
+function exportData() {
+  const blob = new Blob([JSON.stringify({ items, tags, customTypes }, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `media-vault-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Backup downloaded');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data;
+    try {
+      data = JSON.parse(reader.result);
+    } catch (err) {
+      alert('Invalid backup file: not valid JSON');
+      return;
+    }
+    let newItems, newTags, newCustomTypes;
+    if (Array.isArray(data)) {
+      newItems = data;
+      newTags = [];
+      newCustomTypes = [];
+    } else if (data && Array.isArray(data.items)) {
+      newItems = data.items;
+      newTags = data.tags || [];
+      newCustomTypes = data.customTypes || [];
+    } else {
+      alert('Invalid backup file: unrecognized format');
+      return;
+    }
+    if (confirm(`Import ${newItems.length} items? This will replace your current data.`)) {
+      items = newItems;
+      tags = newTags;
+      customTypes = newCustomTypes;
+      save();
+      refreshTypeDropdowns();
+      updateTagFilter();
+      render();
+      showToast('Import successful');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ===== Cloud sync (jsonbin.io) =====
+
+function openSyncModal() {
+  document.getElementById('syncKey').value = localStorage.getItem('mediaVaultSyncKey') || '';
+  document.getElementById('syncBinId').value = localStorage.getItem('mediaVaultSyncBin') || '';
+  updateSyncStatus();
+  document.getElementById('syncModal').classList.add('active');
+}
+
+function updateSyncStatus() {
+  const key = localStorage.getItem('mediaVaultSyncKey');
+  const bin = localStorage.getItem('mediaVaultSyncBin');
+  const el = document.getElementById('syncStatus');
+  if (key && bin) {
+    el.textContent = `Configured • Bin: ${bin.slice(0, 8)}…`;
+    el.style.color = '#00b894';
+  } else if (key) {
+    el.textContent = 'Key saved — Bin ID will be created on first Save';
+    el.style.color = '#fdcb6e';
+  } else {
+    el.textContent = 'Not configured';
+    el.style.color = 'var(--text-muted)';
+  }
+}
+
+// Cloud bins are small, so uploaded (data:) images are left out of the sync payload.
+function buildSyncPayload() {
+  const isUpload = s => typeof s === 'string' && s.startsWith('data:');
+  let skipped = 0;
+  const clean = s => {
+    if (isUpload(s)) { skipped++; return ''; }
+    return s;
+  };
+  const syncItems = items.map(item => ({
+    ...item,
+    cover: clean(item.cover),
+    seasons: (item.seasons || []).map(season => ({ ...season, cover: clean(season.cover) })),
+  }));
+  return {
+    payload: { items: syncItems, tags, customTypes, updated: new Date().toISOString() },
+    skipped
+  };
+}
+
+async function saveToCloud() {
+  const key = document.getElementById('syncKey').value.trim();
+  let binId = document.getElementById('syncBinId').value.trim();
+  if (!key) {
+    alert('Please enter your Master Key');
+    return;
+  }
+  localStorage.setItem('mediaVaultSyncKey', key);
+  const { payload, skipped } = buildSyncPayload();
+
+  try {
+    let res;
+    if (!binId) {
+      res = await fetch('https://api.jsonbin.io/v3/b', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': key,
+          'X-Bin-Name': 'Private Media Vault'
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || 'Create failed');
+      binId = data.metadata.id;
+      document.getElementById('syncBinId').value = binId;
+      localStorage.setItem('mediaVaultSyncBin', binId);
+    } else {
+      res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': key
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'Update failed');
+      }
+      localStorage.setItem('mediaVaultSyncBin', binId);
+    }
+    updateSyncStatus();
+    showToast(skipped ? `Saved to cloud (${skipped} uploaded image(s) kept local)` : 'Saved to cloud');
+  } catch (err) {
+    alert('Sync failed: ' + err.message);
+    console.error(err);
+  }
+}
+
+async function loadFromCloud() {
+  const key = document.getElementById('syncKey').value.trim();
+  const binId = document.getElementById('syncBinId').value.trim();
+  if (!key || !binId) {
+    alert('Please enter both Master Key and Bin ID');
+    return;
+  }
+  localStorage.setItem('mediaVaultSyncKey', key);
+  localStorage.setItem('mediaVaultSyncBin', binId);
+
+  try {
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(binId)}/latest`, {
+      headers: { 'X-Master-Key': key }
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || 'Load failed');
+    }
+    const data = await res.json();
+    const payload = data.record || data;
+    if (!Array.isArray(payload.items)) throw new Error('Invalid data in bin');
+    if (confirm(`Load ${payload.items.length} items from cloud? This replaces your current local data.`)) {
+      items = payload.items;
+      tags = payload.tags || [];
+      customTypes = payload.customTypes || [];
+      save();
+      refreshTypeDropdowns();
+      updateTagFilter();
+      render();
+      updateSyncStatus();
+      showToast('Loaded from cloud');
+      closeModal('syncModal');
+    }
+  } catch (err) {
+    alert('Load failed: ' + err.message);
+    console.error(err);
+  }
+}
+
+// ===== Startup =====
+
+// Migrate older data shapes
+items.forEach(item => {
+  if (!item.tags) item.tags = [];
+  if (!item.seasons) item.seasons = [];
+  if (!item.chapters) item.chapters = [];
+  if (item.subItems && item.subItems.length && !item.chapters.length && !item.seasons.length) {
+    item.chapters = item.subItems.map(s => ({ ...s, logs: s.logs || [] }));
+    delete item.subItems;
+  }
+});
+
+save();
+refreshTypeDropdowns();
+updateTagFilter();
+document.getElementById('tileSize').value = getTileSizeClass();
+updateProgressLabels();
+render();
+</script>
+</body>
+</html>
